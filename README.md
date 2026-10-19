@@ -52,7 +52,7 @@ Notice the `process:` declaration needed on every page where you use the `{{jano
 
 Available documents and languages depend on your purchased service, as there are:
 
-- `legaldetails` for mprint
+- `legaldetails` for imprint
 - `terms` for terms of use
 - `datasecurity` for privacy policy
 - `revocation` for cancellation policy

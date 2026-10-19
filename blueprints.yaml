@@ -1,8 +1,8 @@
 name: janolaw AGB-Hosting
-version: 1.0.1
+version: 2.0.0
 type: plugin
 slug: janolaw
-description: The <a href="https://janolaw.de" target="_blank">janolaw AGB-Hosting-Service</a> for Websites and Shops
+description: The janolaw AGB-Hosting-Service for Websites and Shops
 icon: legal
 author:
   name: Jan Giebels
@@ -13,6 +13,8 @@ demo:
 keywords: plugin, terms of use, imprint, privacy policy, janolaw
 bugs: https://github.com/nerdyjan/grav-plugin-janolaw/issues
 license: MIT
+compatibility:
+  grav: ['1.7', '2.0']
 dependencies:
     - { name: grav, version: '>=1.7.0' }
 
