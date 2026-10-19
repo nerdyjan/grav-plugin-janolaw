@@ -22,7 +22,7 @@ class janolawTwigExtension extends GravExtension
     public function getCachedContent($type)
     {
         $cache = Grav::instance()['cache'];
-        $cache_id = 'janolaw_' . $type . '_' . $this->grav['language']->getActive();
+        $cache_id = 'janolaw_' . $type . '_' . $this->getLanguage();
 
         if ($cache->fetch($cache_id)) {
             return $cache->fetch($cache_id);
@@ -33,15 +33,25 @@ class janolawTwigExtension extends GravExtension
         }
     }
 
+    /**
+     * Active language, falling back to the default / site default for single-language sites
+     * (where Grav reports no active language at all).
+     */
+    private function getLanguage()
+    {
+        $language = $this->grav['language'];
+        return $language->getActive() ?: ($language->getDefault() ?: ($this->config->get('site.default_lang') ?: 'de'));
+    }
+
     private function getJanolawContent($type)
     {
         $base_url = 'https://www.janolaw.de/agb-service/shops';
         $config = $this->config->get('plugins.janolaw');
-        $language = $this->grav['language']->getActive();
+        $language = $this->getLanguage();
         if ($language == 'en') { $language = 'gb'; }
 
         $error = "<div class='notices red'><p><b>Server Error:</b>&nbsp;&nbsp;&nbsp;&nbsp;Document <u>".$type."</u> not found! Please contact your website administrator!</p></div>";
-        $error_lang = "<div class='notices red'><p><b>Server Error:</b>&nbsp;&nbsp;&nbsp;&nbsp;Document <u>".$type."</u> with language <u>".$this->grav['language']->getLanguage()."</u> not found! Please contact your website administrator!</p></div>";
+        $error_lang = "<div class='notices red'><p><b>Server Error:</b>&nbsp;&nbsp;&nbsp;&nbsp;Document <u>".$type."</u> with language <u>".$language."</u> not found! Please contact your website administrator!</p></div>";
         
         # v1 check
         $headers = @get_headers($base_url.'/'.$config['userid'].'/'.$config['shopid'].'/'.$type.'_include.html');
