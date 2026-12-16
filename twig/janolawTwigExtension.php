@@ -38,9 +38,63 @@ class janolawTwigExtension extends GravExtension
         }
 
         [$output, $ok] = $this->getJanolawContent($type);
+        if ($ok) {
+            $this->saveCopy($type, $output);
+        } else {
+            $copy = $this->loadCopy($type);
+            Grav::instance()['log']->warning(sprintf(
+                'janolaw: could not fetch "%s" (%s), showing %s',
+                $type,
+                $this->getLanguage(),
+                $copy !== null ? 'the copy fetched last' : 'an error notice (no copy stored yet)'
+            ));
+            $output = $copy ?? $output;
+        }
         $cache->save($cache_id, $output, $ok ? null : self::ERROR_CACHE_LIFETIME);
 
         return $output;
+    }
+
+    /**
+     * File of the last successfully fetched version of a document, below the site's data folder: unlike the cache
+     * it survives clearing the cache. The name covers user and shop id, so that after changing them no text of
+     * the previous shop shows up. Null if there is no data folder.
+     */
+    private function getCopyFile($type)
+    {
+        $dir = Grav::instance()['locator']->findResource('user-data://', true, true);
+        if (!$dir) {
+            return null;
+        }
+        $config = $this->config->get('plugins.janolaw');
+        $shop = substr(md5(($config['userid'] ?? '') . '/' . ($config['shopid'] ?? '')), 0, 12);
+        $name = preg_replace('/[^a-z0-9_-]/i', '', $type . '_' . $this->getLanguage());
+
+        return $dir . '/janolaw/' . $shop . '_' . $name . '.html';
+    }
+
+    private function saveCopy($type, $html)
+    {
+        $file = $this->getCopyFile($type);
+        if ($file === null || trim($html) === '') {
+            return;
+        }
+        if (!is_dir(dirname($file)) && !@mkdir(dirname($file), 0775, true) && !is_dir(dirname($file))) {
+            return;
+        }
+        // write and rename, so that nobody reads a half-written file
+        $tmp = $file . '.' . uniqid('', true) . '.tmp';
+        if (@file_put_contents($tmp, $html) !== strlen($html) || !@rename($tmp, $file)) {
+            @unlink($tmp);
+        }
+    }
+
+    private function loadCopy($type)
+    {
+        $file = $this->getCopyFile($type);
+        $html = $file !== null && is_file($file) ? @file_get_contents($file) : false;
+
+        return $html !== false && trim($html) !== '' ? $html : null;
     }
 
     private function getLanguage()

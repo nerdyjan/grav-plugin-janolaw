@@ -101,3 +101,6 @@ shopid: 'your shop id'
 
 Options are pretty self explanatory.
 
+# If janolaw.de cannot be reached
+
+Every document that was fetched successfully is also stored in the site's data folder (`user/data/janolaw/`). If janolaw.de does not answer or does not deliver the document, that copy is shown instead of an error notice, a warning is written to the Grav log, and the plugin tries again after five minutes.
